@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Connect | Find Your Match</title>
+    
+    <style>
+        /* === CSS VARIABLES (Dark Mode Support) === */
+        :root {
+            --primary: #db2777;
+            --primary-hover: #be185d;
+            --bg-color: #fdf2f8;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --card-bg: #ffffff;
+            --hero-bg: linear-gradient(135deg, #fdf2f8 0%, #fbcfe8 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #111827;
+            --text-dark: #f9fafb;
+            --text-light: #9ca3af;
+            --card-bg: #1f2937;
+            --hero-bg: linear-gradient(135deg, #111827 0%, #374151 100%);
+        }
+
+        /* === GENERAL STYLING === */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-color); 
+            color: var(--text-dark); 
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 2px solid var(--primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        
+        /* Hero Section */
+        .hero { 
+            text-align: center;
+            padding: 100px 20px 60px; 
+            background: var(--hero-bg);
+            border-bottom: 2px solid var(--primary);
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        h1 { color: var(--primary); font-size: 3.5em; margin-bottom: 5px; transition: font-size 0.3s; }
+        h2 { color: var(--primary-hover); font-weight: 400; font-size: 1.5em; transition: font-size 0.3s; }
+        
+        p {
+            font-size: 1.1em;
+            color: var(--text-light);
+            max-width: 500px;
+            margin: 20px auto 40px auto;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px 28px; 
+            font-size: 1.1em; 
+            cursor: pointer; 
+            border-radius: 30px; 
+            margin: 10px 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(219, 39, 119, 0.3);
+        }
+        .btn:hover { 
+            background-color: var(--primary-hover); 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(219, 39, 119, 0.4);
+        }
+        
+        .btn-secondary { background-color: #4b5563; box-shadow: 0 4px 6px rgba(75, 85, 99, 0.3); }
+        .btn-secondary:hover { background-color: #374151; }
+
+        /* How It Works Section */
+        .how-it-works {
+            padding: 60px 20px;
+            text-align: center;
+            background-color: var(--card-bg);
+        }
+        .steps-grid {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            max-width: 900px;
+            margin: 40px auto 0;
+            flex-wrap: wrap; /* This makes it responsive automatically! */
+        }
+        .step {
+            flex: 1;
+            min-width: 250px; /* Forces them to stack on small screens */
+            padding: 10px;
+        }
+        .step-number {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 50%;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 0 auto 15px auto;
+        }
+
+        /* Profile Section */
+        .profiles-section { padding: 60px 20px; text-align: center; }
+        .profiles-grid {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 30px; max-width: 1200px; margin: 40px auto 0;
+        }
+
+        /* Profile Cards */
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            width: 280px; /* Slightly wider for better mobile look */
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0; 
+            transform: translateY(30px);
+        }
+        .profile-card.visible { opacity: 1; transform: translateY(0); }
+        .profile-card:hover { transform: translateY(-10px) scale(1.02); }
+        .profile-img { width: 100%; height: 280px; object-fit: cover; }
+        .profile-info { padding: 20px; }
+        .profile-name { font-size: 1.4em; font-weight: bold; color: var(--primary); margin: 0 0 5px 0; }
+        .profile-bio { color: var(--text-light); font-size: 0.9em; margin: 0; }
+
+        /* Modals */
+        .modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); 
+            justify-content: center; align-items: center; z-index: 1000;
+            padding: 20px; /* Adds breathing room on mobile */
+            box-sizing: border-box;
+        }
+        
+        .modal-content { 
+            background: var(--card-bg); 
+            padding: 40px 30px; border-radius: 15px; 
+            width: 100%; max-width: 400px; /* Responsive Width! */
+            box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 15px; 
+            animation: popIn 0.3s ease-out; text-align: center;
+        }
+
+        input { 
+            padding: 12px; border: 1px solid #d1d5db; 
+            border-radius: 8px; font-size: 1em; outline: none;
+            background-color: var(--bg-color); color: var(--text-dark);
+            width: 100%; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--primary); }
+        
+        footer { text-align: center; padding: 30px; color: var(--text-light); font-size: 0.9em; background: var(--card-bg); }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* === RESPONSIVE MEDIA QUERIES (Mobile Adjustments) === */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; } /* Shrink big title */
+            h2 { font-size: 1.3em; } /* Shrink sub-title */
+            
+            .hero { padding: 80px 15px 40px; }
+            
+            .btn { width: 100%; margin: 10px 0; } /* Stack buttons full-width on mobile */
+            
+            .theme-toggle { top: 10px; right: 10px; font-size: 0.9em; padding: 6px 12px; }
+            
+            .profiles-section, .how-it-works { padding: 40px 15px; }
+            
+            .modal-content { padding: 30px 20px; } /* Less padding on small screens */
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+    <div class="hero">
+        <h1>Love Connect</h1>
+        <h2>Discover Your Perfect Match</h2>
+        <p>Join thousands of singles looking for meaningful connections. Sign up and start your journey today!</p>
+        <button class="btn" id="getStartedBtn">Get Started</button>
+        <button class="btn btn-secondary" id="logInBtn">Log In</button>
+    </div>
+
+    <section class="how-it-works">
+        <h2>How It Works</h2>
+        <p>Finding love has never been easier.</p>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Create a Profile</h3>
+                <p style="font-size: 0.9em;">Tell us about yourself and upload your best photos.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Find Matches</h3>
+                <p style="font-size: 0.9em;">Our algorithm finds compatible singles near you.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Start Chatting</h3>
+                <p style="font-size: 0.9em;">Break the ice and plan your perfect first date.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="profiles-section">
+        <h2>Featured Singles Near You</h2>
+        <p style="margin-top: 0;">Swipe through our top verified profiles.</p>
+        <div class="profiles-grid" id="profilesContainer"></div>
+    </section>
+
+    <div id="signUpModal" class="modal-overlay">
+        <form class="modal-content" id="signUpForm">
+            <h2 style="margin-top: 0; color: var(--primary);">Create Account</h2>
+            <input type="text" placeholder="Full Name" required>
+            <input type="email" placeholder="Email Address" required>
+            <input type="password" placeholder="Password" required minlength="6">
+            <button type="submit" class="btn">Sign Up</button>
+            <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+        </form>
+    </div>
+
+    <div id="logInModal" class="modal-overlay">
+        <form class="modal-content" id="logInForm">
+            <h2 style="margin-top: 0; color: var(--primary);">Welcome Back</h2>
+            <input type="email" placeholder="Email Address" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit" class="btn">Log In</button>
+            <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+        </form>
+    </div>
+
+    <footer>
+        &copy; 2026 Love Connect. All Rights Reserved. | <a href="#" style="color: var(--primary);">Privacy Policy</a>
+    </footer>
+
+    <script>
+        // 1. DARK MODE TOGGLE
+        const themeToggleBtn = document.getElementById('themeToggle');
+        themeToggleBtn.addEventListener('click', () => {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggleBtn.textContent = '🌙 Dark Mode';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggleBtn.textContent = '☀️ Light Mode';
+            }
+        });
+
+        // 2. MODAL LOGIC & FORM VALIDATION
+        const getStartedBtn = document.getElementById('getStartedBtn');
+        const logInBtn = document.getElementById('logInBtn');
+        const signUpModal = document.getElementById('signUpModal');
+        const logInModal = document.getElementById('logInModal');
+        const cancelBtns = document.querySelectorAll('.cancel-btn');
+
+        getStartedBtn.addEventListener('click', () => signUpModal.style.display = 'flex');
+        logInBtn.addEventListener('click', () => logInModal.style.display = 'flex');
+
+        cancelBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                signUpModal.style.display = 'none';
+                logInModal.style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === signUpModal) signUpModal.style.display = 'none';
+            if (e.target === logInModal) logInModal.style.display = 'none';
+        });
+
+        document.getElementById('signUpForm').addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            alert('Awesome! Your account has been created. (This is a demo)');
+            signUpModal.style.display = 'none';
+            e.target.reset(); 
+        });
+
+        document.getElementById('logInForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Successfully logged in! Redirecting to dashboard...');
+            logInModal.style.display = 'none';
+            e.target.reset();
+        });
+
+        // 3. DYNAMIC PROFILES
+        const profilesContainer = document.getElementById('profilesContainer');
+        const users = [
+            { name: "Sarah, 24", bio: "Loves hiking and coffee dates.", img: "https://i.pravatar.cc/300?img=47" },
+            { name: "James, 27", bio: "Software dev by day, musician by night.", img: "https://i.pravatar.cc/300?img=11" },
+            { name: "Maya, 23", bio: "Looking for someone to travel the world with.", img: "https://i.pravatar.cc/300?img=5" },
+            { name: "David, 29", bio: "Dog dad and weekend chef.", img: "https://i.pravatar.cc/300?img=33" }
+        ];
+
+        users.forEach(user => {
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            card.innerHTML = `
+                <img src="${user.img}" alt="${user.name}" class="profile-img">
+                <div class="profile-info">
+                    <h3 class="profile-name">${user.name}</h3>
+                    <p class="profile-bio">${user.bio}</p>
+                </div>
+            `;
+            profilesContainer.appendChild(card);
+        });
+
+        // 4. SCROLL ANIMATIONS
+        const cards = document.querySelectorAll('.profile-card');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, 100); 
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => observer.observe(card));
+    </script>
+</body>
+</html>
